@@ -1,0 +1,8 @@
+﻿{
+  "profiles": {
+    "TaskDialogSample": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}

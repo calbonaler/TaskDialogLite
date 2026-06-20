@@ -1,0 +1,44 @@
+<Project>
+	<!-- 未指定の場合のみgitの実行コマンドを取得 -->
+	<Target Name="ResolveGitExe" Condition="'$(GitExe)' == ''">
+		<Exec Command="git --version" IgnoreExitCode="true" StandardOutputImportance="Low" StandardErrorImportance="Low">
+			<Output TaskParameter="ExitCode" PropertyName="GitFromPath"/>
+		</Exec>
+		<PropertyGroup>
+			<GitExe Condition="'$(GitFromPath)' == '0'">git</GitExe>
+			<GitExe Condition="'$(GitFromPath)' != '0'">C:\Program Files\Git\cmd\git.exe</GitExe>
+		</PropertyGroup>
+	</Target>
+	<!-- Gitコミットハッシュを取得 -->
+	<Target Name="GetGitCommitHash" DependsOnTargets="ResolveGitExe">
+		<Exec
+			Command="&quot;$(GitExe)&quot; rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true"
+			StandardOutputImportance="Low">
+			<Output TaskParameter="ConsoleOutput" PropertyName="GitCommitHash"/>
+			<Output TaskParameter="ExitCode" PropertyName="GotCommitHash"/>
+		</Exec>
+		<!-- コミットが1つも存在しない場合はフォールバック -->
+		<PropertyGroup Condition="'$(GotCommitHash)' != '0'">
+			<GitCommitHash>0000000</GitCommitHash>
+		</PropertyGroup>
+	</Target>
+	<!-- Git作業ツリーDirty判定 -->
+	<Target Name="GetIsGitWorkingTreeDirty" DependsOnTargets="ResolveGitExe">
+		<Exec Command="&quot;$(GitExe)&quot; diff --quiet HEAD" IgnoreExitCode="true" StandardOutputImportance="Low">
+			<Output TaskParameter="ExitCode" PropertyName="GitDirty"/>
+		</Exec>
+		<PropertyGroup>
+			<IsGitWorkingTreeDirty Condition="'$(GitDirty)' != '0'">true</IsGitWorkingTreeDirty>
+			<IsGitWorkingTreeDirty Condition="'$(GitDirty)' == '0'">false</IsGitWorkingTreeDirty>
+		</PropertyGroup>
+	</Target>
+	<!-- バージョンを上書き -->
+	<Target Name="OverrideVersion" DependsOnTargets="GetGitCommitHash;GetIsGitWorkingTreeDirty" BeforeTargets="BeforeBuild">
+		<PropertyGroup>
+			<!-- 製品バージョンのみ設定 -->
+			<!-- dirtyのときはバージョンに-dirtyを付ける -->
+			<Version Condition="$(IsGitWorkingTreeDirty)">$(GitCommitHash)-dirty</Version>
+			<Version Condition="!$(IsGitWorkingTreeDirty)">$(GitCommitHash)</Version>
+		</PropertyGroup>
+	</Target>
+</Project>
