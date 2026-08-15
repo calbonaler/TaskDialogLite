@@ -4,5 +4,6 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Platforms>x64</Platforms>
+    <NoWarn>$(NoWarn);IDE0072</NoWarn>
   </PropertyGroup>
 </Project>

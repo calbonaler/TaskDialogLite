@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace TaskDialogLite;
 
-unsafe partial class NativeMethods
+static unsafe partial class NativeMethods
 {
 	[LibraryImport("comctl32.dll")]
 	public static partial int TaskDialogIndirect(NativeTaskDialogConfig* pTaskConfig, int* pnButton, int* pnRadioButton, int* pfVerificationFlagChecked);
